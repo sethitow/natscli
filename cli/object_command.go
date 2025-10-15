@@ -90,7 +90,7 @@ for an indefinite period or a per-bucket configured TTL.
 		f.Flag("max-bucket-size", "Maximum size for the bucket").IsSetByUser(&c.maxBucketSizeIsSetByUser).StringVar(&c.maxBucketSizeString)
 		f.Flag("description", "A description for the bucket").IsSetByUser(&c.descriptionIsSetByUser).StringVar(&c.description)
 		if !edit {
-			f.Flag("storage", "Storage backend to use (file, memory)").EnumVar(&c.storage, "file", "f", "memory", "m")
+			f.Flag("storage", "Storage backend to use (file, memory)").EnumVar(&c.storage, "file", "f", "memory", "m", "object", "o")
 		}
 		f.Flag("tags", "Place the store on servers that has specific tags").IsSetByUser(&c.tagsIsSetByUser).StringsVar(&c.placementTags)
 		f.Flag("cluster", "Place the store on a specific cluster").IsSetByUser(&c.clusterIsSetByUser).StringVar(&c.placementCluster)
@@ -664,6 +664,8 @@ func (c *objCommand) addAction(_ *fisk.ParseContext) error {
 	st := jetstream.FileStorage
 	if c.storage == "memory" || c.storage == "m" {
 		st = jetstream.MemoryStorage
+	} else if c.storage == "object" || c.storage == "o" {
+		st = jetstream.ObjectStorage
 	}
 
 	placement := &jetstream.Placement{Cluster: c.placementCluster}

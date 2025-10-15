@@ -198,7 +198,7 @@ func configureStreamCommand(app commandHost) {
 		f.Flag("subjects", "Subjects that are consumed by the Stream").Default().StringsVar(&c.subjects)
 		f.Flag("description", "Sets a contextual description for the stream").StringVar(&c.description)
 		if !edit {
-			f.Flag("storage", "Storage backend to use (file, memory)").EnumVar(&c.storage, "file", "f", "memory", "m")
+			f.Flag("storage", "Storage backend to use (file, memory)").EnumVar(&c.storage, "file", "f", "memory", "m", "object", "o")
 		}
 		f.Flag("compression", "Compression algorithm to use (file storage only)").IsSetByUser(&c.compressionSet).EnumVar(&c.compression, "none", "s2")
 		f.Flag("replicas", "When clustered, how many replicas of the data to create").Int64Var(&c.replicas)
@@ -2505,6 +2505,8 @@ func (c *streamCmd) storeTypeFromString(s string) api.StorageType {
 		return api.FileStorage
 	case "memory", "m":
 		return api.MemoryStorage
+	case "object", "o":
+		return api.ObjectStorage
 	default:
 		fisk.Fatalf("invalid storage type %s", c.storage)
 		return api.MemoryStorage // unreachable
@@ -2636,7 +2638,7 @@ func (c *streamCmd) prepareConfig(_ *fisk.ParseContext, requireSize bool) api.St
 	if c.storage == "" {
 		err = iu.AskOne(&survey.Select{
 			Message: "Storage",
-			Options: []string{"file", "memory"},
+			Options: []string{"file", "memory", "object"},
 			Help:    "Streams are stored on the server, this can be one of many backends and all are usable in clustering mode. Settable using --storage",
 		}, &c.storage, survey.WithValidator(survey.Required))
 		fisk.FatalIfError(err, "invalid input")

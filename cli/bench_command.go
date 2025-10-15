@@ -119,7 +119,7 @@ func configureBenchCommand(app commandHost) {
 
 	addJSPubFlags := func(f *fisk.CmdClause) {
 		f.Flag("create", "Create or update the stream first").UnNegatableBoolVar(&c.createStream)
-		f.Flag("storage", "JetStream storage (memory/file) for the \"benchstream\" stream").Default("file").EnumVar(&c.storage, "memory", "file")
+		f.Flag("storage", "JetStream storage (memory/file) for the \"benchstream\" stream").Default("file").EnumVar(&c.storage, "memory", "file", "object")
 		f.Flag("replicas", "Number of replicas for the \"benchstream\" stream").Default("1").IntVar(&c.replicas)
 		f.Flag("maxbytes", "The maximum size of the stream or KV bucket in bytes").Default("1GB").StringVar(&c.streamMaxBytesString)
 		f.Flag("dedup", "Sets a message id in the header to use JS Publish de-duplication").Default("false").UnNegatableBoolVar(&c.deDuplication)
@@ -129,7 +129,7 @@ func configureBenchCommand(app commandHost) {
 	}
 
 	addKVPutFlags := func(f *fisk.CmdClause) {
-		f.Flag("storage", "JetStream storage (memory/file) for the \"benchstream\" bucket").Default("file").EnumVar(&c.storage, "memory", "file")
+		f.Flag("storage", "JetStream storage (memory/file) for the \"benchstream\" bucket").Default("file").EnumVar(&c.storage, "memory", "file", "object")
 		f.Flag("replicas", "Number of replicas for the \"benchstream\" bucket").Default("1").IntVar(&c.replicas)
 		f.Flag("maxbytes", "The maximum size of the stream or KV bucket in bytes").Default("1GB").StringVar(&c.streamMaxBytesString)
 		f.Flag("history", "History depth for the bucket in KV mode").Default("1").Uint8Var(&c.history)
@@ -506,6 +506,8 @@ func (c *benchCmd) getPublishSubject(number int) string {
 func (c *benchCmd) storageType() jetstream.StorageType {
 	if c.storage == "memory" {
 		return jetstream.MemoryStorage
+	} else if c.storage == "object" {
+		return jetstream.ObjectStorage
 	} else {
 		return jetstream.FileStorage
 	}
